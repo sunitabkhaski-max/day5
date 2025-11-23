@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="report-container">
+        <div class="report-header">
+            <img src="https://ui-avatars.com/api/?name=Sunita&background=6c3483&color=fff&size=120" alt="Sunita" class="profile-img">
+            <h1>Report Card</h1>
+        </div>
+        <div class="report-details">
+            <form id="marksForm" onsubmit="event.preventDefault(); calculateAverage();">
+                <table class="info-table">
+                    <tr>
+                        <td><strong>Student Name:</strong></td>
+                        <td><input type="text" id="studentName" value="Sunita" required></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Section:</strong></td>
+                        <td><input type="text" id="section" value="5C" required></td>
+                    </tr>
+                    <tr>
+                        <td><strong>College Name:</strong></td>
+                        <td><input type="text" id="college" value="Sharnbasva University" required></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Course:</strong></td>
+                        <td><input type="text" id="course" value="CSE" required></td>
+                    </tr>
+                </table>
+                <table>
+                    <tr><th>Subject</th><th>Marks</th><th>Grade</th></tr>
+                    <tr><td><input type="text" id="sub1name" value="Mathematics" required></td><td><input type="number" id="sub1" min="0" max="100" required></td><td id="grade1"></td></tr>
+                    <tr><td><input type="text" id="sub2name" value="Physics" required></td><td><input type="number" id="sub2" min="0" max="100" required></td><td id="grade2"></td></tr>
+                    <tr><td><input type="text" id="sub3name" value="Chemistry" required></td><td><input type="number" id="sub3" min="0" max="100" required></td><td id="grade3"></td></tr>
+                    <tr><td><input type="text" id="sub4name" value="Computer Science" required></td><td><input type="number" id="sub4" min="0" max="100" required></td><td id="grade4"></td></tr>
+                    <tr><td><input type="text" id="sub5name" value="English" required></td><td><input type="number" id="sub5" min="0" max="100" required></td><td id="grade5"></td></tr>
+                    <tr><td><input type="text" id="sub6name" value="Elective" required></td><td><input type="number" id="sub6" min="0" max="100" required></td><td id="grade6"></td></tr>
+                </table>
+                <button type="submit">Calculate Average & Grade</button>
+            </form>
+            <div id="studentReport" class="student-report"></div>
+        </div>
+    </div>
+    <style>
+                        .info-table td {
+                            padding: 6px 10px;
+                        }
+                .student-report {
+                    text-align: left;
+                    color: #2874a6;
+                    font-size: 1.1rem;
+                    margin-top: 16px;
+                    background: #f0f3f6;
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f7f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        .report-container {
+            background: #fff;
+            max-width: 520px;
+            margin: 40px auto;
+            padding: 32px 40px 40px 40px;
+            border-radius: 16px;
+            box-shadow: 0 2px 16px rgba(44,62,80,0.10);
+        }
+        .report-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .profile-img {
+            border-radius: 50%;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.10);
+        }
+        h1 {
+            color: #6c3483;
+            margin-bottom: 4px;
+        }
+        h2 {
+            color: #2874a6;
+            margin-bottom: 2px;
+            font-size: 1.2rem;
+        }
+        h3 {
+            color: #512e5f;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background: #f0f3f6;
+        }
+        input[type="number"] {
+            width: 60px;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+        button {
+            background: #6c3483;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #512e5f;
+        }
+        .average-result {
+            text-align: center;
+            color: #2874a6;
+            font-size: 1.1rem;
+            margin-top: 16px;
+        }
+    </style>
+    <script>
+        function getGrade(mark) {
+            if (mark >= 90) return 'A+';
+            if (mark >= 80) return 'A';
+            if (mark >= 70) return 'B+';
+            if (mark >= 60) return 'B';
+            return 'C';
+        }
+
+        function calculateAverage() {
+            const name = document.getElementById('studentName').value.trim();
+            const section = document.getElementById('section').value.trim();
+            const college = document.getElementById('college').value.trim();
+            const course = document.getElementById('course').value.trim();
+            const subjects = [
+                document.getElementById('sub1name').value.trim(),
+                document.getElementById('sub2name').value.trim(),
+                document.getElementById('sub3name').value.trim(),
+                document.getElementById('sub4name').value.trim(),
+                document.getElementById('sub5name').value.trim(),
+                document.getElementById('sub6name').value.trim()
+            ];
+            const marks = [
+                parseFloat(document.getElementById('sub1').value),
+                parseFloat(document.getElementById('sub2').value),
+                parseFloat(document.getElementById('sub3').value),
+                parseFloat(document.getElementById('sub4').value),
+                parseFloat(document.getElementById('sub5').value),
+                parseFloat(document.getElementById('sub6').value)
+            ];
+            if (!name || !section || !college || !course) {
+                document.getElementById('studentReport').textContent = 'Please fill all student and college details.';
+                return;
+            }
+            if (marks.some(isNaN) || subjects.some(s => !s)) {
+                document.getElementById('studentReport').textContent = 'Please enter all subject names and marks.';
+                return;
+            }
+            // Set grades in table
+            for (let i = 0; i < marks.length; i++) {
+                document.getElementById('grade' + (i + 1)).textContent = getGrade(marks[i]);
+            }
+            const total = marks.reduce((a, b) => a + b, 0);
+            const avg = total / marks.length;
+            const avgGrade = getGrade(avg);
+            let report = `<strong>Student Name:</strong> ${name}<br>`;
+            report += `<strong>Section:</strong> ${section}<br>`;
+            report += `<strong>College Name:</strong> ${college}<br>`;
+            report += `<strong>Course:</strong> ${course}<br>`;
+            report += `<strong>Marks & Grades:</strong><br>`;
+            report += `<ul style='margin:8px 0 8px 18px;'>`;
+            for (let i = 0; i < subjects.length; i++) {
+                report += `<li>${subjects[i]}: ${marks[i]} (<b>Grade: ${getGrade(marks[i])}</b>)</li>`;
+            }
+            report += `</ul>`;
+            report += `<strong>Total Marks:</strong> ${total}<br>`;
+            report += `<strong>Average Marks:</strong> ${avg.toFixed(2)}<br>`;
+            report += `<strong>Overall Grade:</strong> <span style='color:#6c3483;'>${avgGrade}</span>`;
+            document.getElementById('studentReport').innerHTML = report;
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f7f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        .portfolio-container {
+            background: #fff;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 32px 40px 40px 40px;
+            border-radius: 16px;
+            box-shadow: 0 2px 16px rgba(44,62,80,0.10);
+        }
+        .profile-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .profile-img {
+            border-radius: 50%;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.10);
+        }
+        h1 {
+            color: #6c3483;
+            margin-bottom: 4px;
+        }
+        h2 {
+            color: #2874a6;
+            margin-bottom: 2px;
+            font-size: 1.2rem;
+        }
+        h3 {
+            color: #512e5f;
+            margin-bottom: 10px;
+        }
+        .profile-details p {
+            font-size: 1.05rem;
+            margin: 6px 0;
+        }
+        .profile-about {
+            margin-top: 18px;
+            margin-bottom: 18px;
+        }
+        button {
+            background: #6c3483;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #512e5f;
+        }
+        .hello-message {
+            text-align: center;
+            color: #2874a6;
+            font-size: 1.1rem;
+            margin-top: 16px;
+        }
+    </style>
+    <script>
+        function showMessage() {
+            document.getElementById('helloMessage').textContent = 'Hello from Sunita! Have a great day!';
+        }
+    </script>
+    </body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+        <script>
+                let a=prompt("Enter first number:");
+                let b=prompt("Enter second number:");
+                let c=Number();
+        </script>
+
+        <!-- Task: Area of Square Calculator -->
+        <div style="margin:20px 0; padding:10px; border:1px solid #ccc; width:300px;">
+            <h3>Area of Square Calculator</h3>
+            <label for="sideInput">Enter side length:</label>
+            <input type="number" id="sideInput" min="0" step="any" />
+            <button onclick="calculateArea()">Calculate Area</button>
+            <div id="result" style="margin-top:10px;"></div>
+        </div>
+        <script>
+        function calculateArea() {
+            var side = parseFloat(document.getElementById('sideInput').value);
+            var resultDiv = document.getElementById('result');
+            if (isNaN(side) || side < 0) {
+                resultDiv.textContent = 'Please enter a valid non-negative number for the side.';
+                return;
+            }
+            var area = side * side;
+            resultDiv.textContent = 'Area of square: ' + area;
+        }
+        </script>
+</body>
+</html>

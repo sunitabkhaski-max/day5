@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realtime Chat - Register & Chat</title>
+    <style>
+        :root{--accent:#6c3483;--accent-2:#2874a6;--bg:#f5f7fb}
+        *{box-sizing:border-box}
+        body{font-family:Segoe UI,Arial,sans-serif;background:var(--bg);margin:0;padding:22px}
+        .app{max-width:1000px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(2,6,23,0.08)}
+        header{display:flex;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid #eef2f7}
+        .logo-wrap{width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+        .logo-wrap svg{width:42px;height:42px}
+        header h1{margin:0;font-size:1.2rem;color:var(--accent)}
+        header p{margin:0;color:#6b7280;font-size:0.9rem}
+        .main{display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px}
+        .panel{background:#fff;padding:14px;border-radius:10px;border:1px solid #f3f4f6}
+        .panel h3{margin:0 0 12px 0;color:var(--accent)}
+        label{display:block;font-weight:600;color:#6b7280;margin-bottom:6px}
+        input[type=text],input[type=tel],textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ee}
+        button{background:var(--accent);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+        .muted{color:#6b7280;font-size:0.9rem}
+        .users-list{max-height:420px;overflow:auto}
+        .user-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px solid #fbfbfb;margin-bottom:8px}
+        .avatar{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+        .chat{display:flex;flex-direction:column;height:520px}
+        .messages{flex:1;overflow:auto;padding:12px;background:#fbfdff;border-radius:8px;border:1px solid #f3f6fb}
+        .message{display:flex;gap:10px;padding:8px;margin-bottom:8px;align-items:flex-start}
+        .msg-content{background:#fff;padding:8px 10px;border-radius:8px;border:1px solid #eef2f7}
+        .compose{display:flex;gap:8px;margin-top:8px}
+        .small{font-size:0.85rem;color:#6b7280}
+        .controls{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+        @media(max-width:880px){.main{grid-template-columns:1fr}.chat{height:420px}}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="logo-wrap" aria-hidden>
+                <!-- unique chatbox logo: speech bubble + chat dots -->
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img">
+                    <rect x="6" y="10" width="52" height="36" rx="8" fill="rgba(255,255,255,0.08)"/>
+                    <path d="M12 46c0 4 6 8 14 8 3 0 6-1 8-2 3 1 6 2 10 2 8 0 14-4 14-8V18" stroke="#fff" stroke-opacity="0.12" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="26" cy="28" r="3" fill="#fff"/>
+                    <circle cx="34" cy="28" r="3" fill="#fff"/>
+                    <circle cx="42" cy="28" r="3" fill="#fff"/>
+                </svg>
+            </div>
+            <div>
+                <h1>ChatBox — Realtime</h1>
+                <p class="muted">Register with phone & username, then chat. Syncs across tabs (BroadcastChannel + fallback).</p>
+            </div>
+        </header>
+        <div class="main">
+            <aside class="panel">
+                <h3>Account</h3>
+                <div id="accountArea">
+                    <form id="registerForm">
+                        <label for="regName">Username</label>
+                        <input id="regName" type="text" placeholder="e.g. sunita" required />
+                        <label for="regPhone">Phone</label>
+                        <input id="regPhone" type="tel" placeholder="10-digit phone" required />
+                        <div class="controls">
+                            <button type="submit">Register</button>
+                        </div>
+                        <div id="regStatus" class="small" aria-live="polite" style="margin-top:8px"></div>
+                    </form>
+                </div>
+                <div style="margin-top:14px">
+                    <h3>Online Users</h3>
+                    <div class="users-list" id="usersList"></div>
+                </div>
+                <div style="margin-top:12px" class="small muted">Controls:</div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                    <button id="demoUser" class="ghost" type="button">Add Demo</button>
+                    <button id="logoutBtn" class="ghost" type="button">Logout</button>
+                    <button id="clearAllBtn" class="ghost" type="button">Clear All</button>
+                </div>
+            </aside>
+            <section class="panel chat">
+                <h3>Chat Room</h3>
+                <div class="messages" id="messages"></div>
+                <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+                    <input id="messageInput" type="text" placeholder="Type a message..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #e6e9ee" />
+                    <button id="sendBtn">Send</button>
+                </div>
+                <div id="chatStatus" class="small muted" style="margin-top:8px"></div>
+            </section>
+        </div>
+    </div>
+    <script>
+    (function(){
+        const USERS_KEY = 'chat_users_v1';
+        const MSGS_KEY = 'chat_msgs_v1';
+        const CHANNEL_NAME = 'chat_channel_v1';
+        const CHANNEL = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+        // DOM
+        const regForm = document.getElementById('registerForm');
+        const regName = document.getElementById('regName');
+        const regPhone = document.getElementById('regPhone');
+        const regStatus = document.getElementById('regStatus');
+        const usersList = document.getElementById('usersList');
+        const messagesEl = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatStatus = document.getElementById('chatStatus');
+        const demoUserBtn = document.getElementById('demoUser');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+
+        // helpers
+        function load(key){ try{ const raw=localStorage.getItem(key); return raw?JSON.parse(raw):[] }catch(e){return[]} }
+        function save(key,val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+        function now(){ return Date.now(); }
+        function escapeHtml(s){ return String(s).replace(/[&<>\"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+        function normalizePhone(p){ const d=(p||'').replace(/\D/g,''); return d.length===10?d:null }
+
+        // current user stored per-tab in sessionStorage for privacy
+        function setCurrentUser(user){ try{ sessionStorage.setItem('current_user', JSON.stringify(user)); }catch(e){} }
+        function getCurrentUser(){ try{ const s=sessionStorage.getItem('current_user'); return s?JSON.parse(s):null }catch(e){return null} }
+        function broadcast(action,payload){ const msg={action,payload,time:now()}; if(CHANNEL) CHANNEL.postMessage(msg); try{ localStorage.setItem('__chat_bc', JSON.stringify(msg)); }catch(e){} }
+
+        // render users
+        function renderUsers(){ const users = load(USERS_KEY); usersList.innerHTML=''; if(!users.length){ usersList.innerHTML='<div class="small muted">No users</div>'; return };
+            users.slice().reverse().forEach(u=>{ const it=document.createElement('div'); it.className='user-item'; it.innerHTML=`<div class="avatar">${escapeHtml((u.username||'U').slice(0,2)).toUpperCase()}</div><div><strong>${escapeHtml(u.username)}</strong><div class="small muted">${escapeHtml(formatPhone(u.phone))}</div></div>`; usersList.appendChild(it) }); }
+
+        function formatPhone(p){ return p? (p.slice(0,3)+'-'+p.slice(3,6)+'-'+p.slice(6)) : '' }
+
+        // render messages
+        function renderMessages(){ const msgs = load(MSGS_KEY); messagesEl.innerHTML=''; if(!msgs.length){ messagesEl.innerHTML='<div class="small muted">Be the first to say hello!</div>'; return }
+            msgs.forEach(m=>{
+                const el=document.createElement('div'); el.className='message'; el.innerHTML=`<div class="avatar">${escapeHtml((m.username||'U').slice(0,2)).toUpperCase()}</div><div><div style="font-size:0.95rem"><strong>${escapeHtml(m.username)}</strong> <span class="small muted">${new Date(m.time).toLocaleTimeString()}</span></div><div class="msg-content">${escapeHtml(m.text)}</div></div>`; messagesEl.appendChild(el);
+            }); messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+        // message send
+        function sendMessage(text){ const user = getCurrentUser(); if(!user){ chatStatus.textContent='Please register first.'; return } if(!text.trim()) return; const msgs = load(MSGS_KEY); const m={id:now()+Math.floor(Math.random()*999), username:user.username, phone:user.phone, text:text.trim(), time:now()}; msgs.push(m); save(MSGS_KEY,msgs); broadcast('new_message', m); renderMessages(); chatStatus.textContent='Message sent'; setTimeout(()=>chatStatus.textContent='Live',1500); }
+
+        // registration
+        function registerUser(name, phone){ const norm=normalizePhone(phone); if(!norm){ regStatus.textContent='Enter valid 10-digit phone.'; return } if(!name.trim()){ regStatus.textContent='Enter username.'; return }
+            const users = load(USERS_KEY);
+            if(users.some(u=>u.phone===norm)){ regStatus.textContent='Phone already registered.'; return }
+            const user={id:now()+Math.floor(Math.random()*999), username:name.trim(), phone:norm, time:now()}; users.push(user); save(USERS_KEY, users); setCurrentUser(user); broadcast('user_registered', user); regStatus.textContent='Registered as '+user.username; renderUsers(); }
+
+        // logout
+        function logout(){ sessionStorage.removeItem('current_user'); regStatus.textContent='Logged out'; }
+
+        // clear all
+        function clearAll(){ if(!confirm('Clear all users and messages?')) return; localStorage.removeItem(USERS_KEY); localStorage.removeItem(MSGS_KEY); broadcast('cleared', {}); renderUsers(); renderMessages(); }
+
+        // events
+        regForm.addEventListener('submit', e=>{ e.preventDefault(); registerUser(regName.value, regPhone.value); });
+        sendBtn.addEventListener('click', ()=>{ sendMessage(messageInput.value); messageInput.value=''; messageInput.focus(); });
+        messageInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); sendBtn.click(); } });
+        demoUserBtn.addEventListener('click', ()=>{ registerUser('Sunita', '9'+Math.floor(100000000 + Math.random()*900000000).toString().slice(0,9)); });
+        logoutBtn.addEventListener('click', ()=>{ logout(); });
+        clearAllBtn.addEventListener('click', ()=>{ clearAll(); });
+
+        // broadcast handlers
+        if(CHANNEL) CHANNEL.onmessage = ev=>{ const m=ev.data; if(!m||!m.action) return; handleRemote(m); };
+        window.addEventListener('storage', e=>{ if(e.key==='__chat_bc' && e.newValue){ try{ const m=JSON.parse(e.newValue); if(m && m.action) handleRemote(m); }catch(e){} } });
+
+        function handleRemote(msg){ if(msg.action==='new_message' || msg.action==='user_registered' || msg.action==='cleared'){ renderUsers(); renderMessages(); chatStatus.textContent = 'Updated at '+new Date(msg.time).toLocaleTimeString(); } }
+
+        // initial render and set status
+        renderUsers(); renderMessages(); chatStatus.textContent='Live';
+    })();
+    </script>
+</body>
+</html>

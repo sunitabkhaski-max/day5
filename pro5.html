@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <h3>User Grade Task (Prompt Version)</h3>
+    <button onclick="promptGrade()">Enter Marks & Show Grade</button>
+    <div id="gradeResult" style="margin-top:10px;"></div>
+    <script>
+    function promptGrade() {
+        var input = prompt('Enter your marks (0-100):');
+        var marks = parseFloat(input);
+        var resultDiv = document.getElementById('gradeResult');
+        if (isNaN(marks) || marks < 0 || marks > 100) {
+            resultDiv.textContent = 'Please enter valid marks between 0 and 100.';
+            return;
+        }
+        var grade = '';
+        if (marks >= 90) {
+            grade = 'A+';
+        } else if (marks >= 80) {
+            grade = 'A';
+        } else if (marks >= 70) {
+            grade = 'B+';
+        } else if (marks >= 60) {
+            grade = 'B';
+        } else {
+            grade = 'C';
+        }
+        resultDiv.textContent = 'Your grade is: ' + grade;
+    }
+    </script>
+</body>
+</html>
